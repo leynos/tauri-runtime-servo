@@ -71,7 +71,8 @@ only the flag its source needs. Library renders do not include `release.yml`.
 The pinned revision must expose the `rustflags` input; contract tests assert
 these inputs and combined flags.
 
-Development builds use Cranelift for debug code generation. On Linux targets,
+Development builds use the default LLVM backend; Cranelift is not part of the
+build standard (concordat ADR-0004, review due May 2027). On Linux targets,
 `.cargo/config.toml` configures clang to link with `mold` so debug builds link
 quickly. Coverage generation uses `lld` because LLVM coverage tooling expects
 LLVM-compatible linker behaviour.
@@ -89,15 +90,15 @@ and `sha256sum` on Linux, where it downloads and verifies the pinned `mold`
 archive.
 
 The development flags live in two places. `.cargo/config.toml` supplies
-`-Zcodegen-backend=cranelift` and `-Zthreads=8` to bare Cargo commands, and the
-Makefile composes the same values into `DEV_RUST_FLAGS` for its recipes. Cargo
-selects one `rustflags` source rather than merging them, so the Linux `cfg`
-table repeats every flag as well as the `mold` link argument, and an assigned
-`RUSTFLAGS` environment variable replaces all of them. Coverage, Whitaker, and
-release therefore use their own composed routes and omit the threading and
-Cranelift defaults. The release route keeps `-Zpolonius=next` only for a
-project whose source needs the borrow-checker analysis; every other project
-clears `RUSTFLAGS` and uses stable Cargo, which cannot parse nightly-only flags.
+`-Zthreads=8` to bare Cargo commands, and the Makefile composes the same values
+into `DEV_RUST_FLAGS` for its recipes. Cargo selects one `rustflags` source
+rather than merging them, so the Linux `cfg` table repeats every flag as well
+as the `mold` link argument, and an assigned `RUSTFLAGS` environment variable
+replaces all of them. Coverage and release therefore use their own composed
+routes and omit the threading defaults. Whitaker uses the development flags.
+The release route keeps `-Zpolonius=next` only for a project whose source needs
+the borrow-checker analysis; every other project clears `RUSTFLAGS` and uses
+stable Cargo, which cannot parse nightly-only flags.
 
 Rendered CI installs `rust-analyzer` with `rustup component add rust-analyzer`
 after the toolchain is available, so editors and agents use the same pinned

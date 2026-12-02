@@ -31,7 +31,8 @@ re-state it wherever they override `RUSTFLAGS`. See the
 [Polonius policy](polonius.md) before changing the toolchain or borrow-centric
 APIs.
 
-Development builds use Cranelift for debug code generation. On Linux targets,
+Development builds use the default LLVM backend; Cranelift is not part of the
+build standard (concordat ADR-0004, review due May 2027). On Linux targets,
 `.cargo/config.toml` configures clang to link with `mold` so local debug builds
 link quickly. Coverage generation uses `lld` instead because LLVM coverage
 tools expect LLVM-compatible linker behaviour.

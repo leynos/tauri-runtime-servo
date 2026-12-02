@@ -16,9 +16,9 @@ Release builds keep Polonius. The application release workflow selects the same
 dated nightly as development and sets `RUSTFLAGS=-Zpolonius=next` for both the
 native and cross legs, so source that requires the borrow-checker analysis can
 be tagged and released unchanged. The other nightly development flags
-(`-Zthreads=8`, Cranelift and `mold`) are still cleared: a release artefact
-carries only the flag its source needs. Verify every borrow-sensitive change
-under the supported nightly configuration before tagging.
+(`-Zthreads=8` and `mold`) are still cleared: a release artefact carries only
+the flag its source needs. Verify every borrow-sensitive change under the
+supported nightly configuration before tagging.
 
 Source builds performed outside this repository, including registry installs,
 do not inherit its toolchain or Cargo configuration. If this crate later ships
