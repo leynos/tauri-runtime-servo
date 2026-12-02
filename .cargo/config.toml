@@ -12,7 +12,8 @@
 # the development flags on purpose.
 #
 # Cranelift is not part of the build standard (concordat ADR-0004); to opt in,
-# add "-Zcodegen-backend=cranelift" to every rustflags source below.
+# add "-Zcodegen-backend=cranelift" to every rustflags source below and to
+# `DEV_CODEGEN_FLAGS` in the Makefile, whose recipes replace these arrays.
 # The flag route is used rather than the unstable Cargo `[profile.dev]
 # codegen-backend` key, which stable Cargo cannot parse.
 [build]
