@@ -8,15 +8,15 @@
 # `[target.*]` table replaces `[build] rustflags`, and an assigned `RUSTFLAGS`
 # environment variable replaces both. Every flag is therefore repeated in each
 # source here, and the Makefile composes the same flags into the `RUSTFLAGS`
-# its recipes set. Coverage, the Whitaker lint route and the release recipe
-# assign `RUSTFLAGS` without the development flags on purpose.
+# its recipes set. Coverage and the release recipe assign `RUSTFLAGS` without
+# the development flags on purpose.
 #
-# Cranelift is selected through rustc's nightly flag rather than the unstable
-# Cargo `[profile.dev] codegen-backend` key. Stable Cargo cannot parse that
-# key, and a release build must parse this file; the rustflags route lets the
-# stable release recipe clear `RUSTFLAGS` and drop the nightly flags instead.
+# Cranelift is not part of the build standard (concordat ADR-0004); to opt in,
+# add "-Zcodegen-backend=cranelift" to every rustflags source below.
+# The flag route is used rather than the unstable Cargo `[profile.dev]
+# codegen-backend` key, which stable Cargo cannot parse.
 [build]
-rustflags = ["-Zpolonius=next", "-Zthreads=8", "-Zcodegen-backend=cranelift"]
+rustflags = ["-Zpolonius=next", "-Zthreads=8"]
 rustdocflags = ["-Zpolonius=next"]
 
 # `mold` ships for Linux only, and the `cfg` table matches every Linux target
@@ -31,7 +31,7 @@ rustdocflags = ["-Zpolonius=next"]
 # repeat every development flag as well as the linker selection.
 [target.'cfg(target_os = "linux")']
 linker = "clang"
-rustflags = ["-Zpolonius=next", "-Zthreads=8", "-Zcodegen-backend=cranelift", "-Clink-arg=-fuse-ld=mold"]
+rustflags = ["-Zpolonius=next", "-Zthreads=8", "-Clink-arg=-fuse-ld=mold"]
 
 # Cargo coordinates metadata output itself on dated nightlies from 2026-07-31.
 # A generated project pinning an older nightly omits this table. Never use raw

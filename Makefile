@@ -27,12 +27,14 @@ INHERITED_RUST_FLAGS := $(RUSTFLAGS)
 RUST_FLAGS ?=
 RUST_FLAGS := $(INHERITED_RUST_FLAGS) -D warnings $(RUST_FLAGS)
 DEV_LINKER_FLAGS ?= $(if $(filter Linux,$(shell uname -s)),-C link-arg=-fuse-ld=mold)
-# Development builds use Cranelift through rustc's nightly flag and run the
-# compiler frontend on eight threads. Coverage, Whitaker and release omit both:
-# instrumented coverage and release linking must keep the platform codegen.
-DEV_CODEGEN_FLAGS ?= -Zthreads=8 -Zcodegen-backend=cranelift
+# Development builds run the compiler frontend on eight threads and use the
+# default LLVM backend: Cranelift is not part of the build standard (concordat
+# ADR-0004, review due 2027-05-14). To opt in, add -Zcodegen-backend=cranelift
+# to DEV_CODEGEN_FLAGS and to the Cargo configuration. Coverage and release
+# omit these flags: instrumented coverage and release linking keep their own.
+DEV_CODEGEN_FLAGS ?= -Zthreads=8
 DEV_RUST_FLAGS ?= $(RUST_FLAGS) $(POLONIUS_FLAGS) $(DEV_CODEGEN_FLAGS) $(DEV_LINKER_FLAGS)
-WHITAKER_RUST_FLAGS ?= $(RUST_FLAGS) $(POLONIUS_FLAGS)
+WHITAKER_RUST_FLAGS ?= $(DEV_RUST_FLAGS)
 RELEASE_RUST_FLAGS ?= $(POLONIUS_FLAGS)
 RELEASE_CARGO ?= $(CARGO)
 RUSTDOC_FLAGS ?=
