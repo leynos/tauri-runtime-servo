@@ -13,7 +13,9 @@ Proposed.
 This repository builds with a dated nightly compiler, the Polonius alpha borrow
 checker, a development code generator, and the mold linker. The
 [Polonius policy](../polonius.md) records that contract. Its Makefile applies
-at least four distinct flag sets: development, Whitaker, release, and coverage.
+at least three distinct flag sets by default: development (which Whitaker
+shares, because `WHITAKER_RUST_FLAGS` defaults to `DEV_RUST_FLAGS`), release,
+and coverage.
 
 Servo pins its own stable compiler for each release: Rust 1.97.1 for 0.7.0 and
 Rust 1.99.1 for 0.8.0 and current main. It is a very large dependency that
