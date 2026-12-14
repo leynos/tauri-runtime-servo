@@ -99,3 +99,18 @@ the cost of one pin bump. Accept this record with those figures.
 - Whether the pinned nightly builds Servo 0.8.0 at all.
 - Whether the release build of a distributed application may differ in
   compiler from the tested development build.
+
+## Addendum: Cranelift is not part of the build standard
+
+This addendum leaves the status above unchanged. The LLVM backend is the build
+standard for every flag set this record lists. The Cranelift backend was
+removed from development builds, from the pinned toolchain's component list,
+and from CI. Concordat ADR-0004 and the user ruling of 14 November 2026 record
+the decision, and the review is due on 14 May 2027. The removed
+`make install-cranelift` target and the `--cranelift-only` installer option
+installed the `rustc-codegen-cranelift-preview` component, which the toolchain
+no longer carries. The [migration guide](../v0-2-0-migration-guide.md) lists
+what a contributor must remove locally.
+
+If a later ruling accepts or rejects Cranelift, record that change as a further
+addendum rather than editing this one.

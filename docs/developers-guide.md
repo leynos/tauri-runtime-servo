@@ -67,10 +67,12 @@ Generated CI and coverage workflows take their base `RUSTFLAGS` from the shared
 it alongside their `lld` linker flag. Library renders do not include
 `release.yml`. Contract tests assert these inputs and combined flags.
 
-Development builds use the default LLVM backend. On Linux targets,
-`.cargo/config.toml` configures clang to link with `mold` so debug builds link
-quickly. Coverage generation uses `lld` because LLVM coverage tooling expects
-LLVM-compatible linker behaviour.
+Development builds use the default LLVM backend; Cranelift is not part of the
+build standard (see the
+[ADR 0002, addendum on the Cranelift exclusion](adrs/adr-0002-toolchain-scope-for-the-engine-graph.md#addendum-cranelift-is-not-part-of-the-build-standard)).
+On Linux targets, `.cargo/config.toml` configures clang to link with `mold` so
+debug builds link quickly. Coverage generation uses `lld` because LLVM coverage
+tooling expects LLVM-compatible linker behaviour.
 
 ### Build tools and effective flags
 

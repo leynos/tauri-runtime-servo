@@ -269,8 +269,10 @@ cloned only on insertion, and error context is built lazily. See
     decides which warnings are denied. By default, `RUSTDOC_FLAGS` and
     `RUST_FLAGS` both pass `-D warnings`, so documentation and Clippy warnings
     fail the command unless those variables are overridden. Whitaker's exit
-    status decides its findings. Clippy gets the development flag route and
-    Whitaker its own, which omits the development thread and linker flags.
+    status decides its findings. Clippy and Whitaker both default to the
+    development flag route: `WHITAKER_RUST_FLAGS` defaults to
+    `DEV_RUST_FLAGS`, so Whitaker receives the development thread and linker
+    flags. Override `WHITAKER_RUST_FLAGS` to give Whitaker its own.
     `check-build-tools` is read-only; it never installs a tool.
   - `make test` executes:
 

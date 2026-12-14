@@ -14,6 +14,8 @@ documentation set.
 - [Documentation style guide](documentation-style-guide.md) defines the
   spelling, structure, Markdown, Architecture Decision Record (ADR), Request
   for Comments (RFC), and roadmap conventions used by this documentation set.
+- [Migration guide: v0.1.0 to v0.2.0](v0-2-0-migration-guide.md) lists the
+  tooling changes a contributor must make when moving to the next minor release.
 - [Polonius borrow-checker policy](polonius.md) records the nightly compiler
   contract, borrow-centric design rules, and audit tags used by this project.
 

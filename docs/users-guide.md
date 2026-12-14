@@ -1,5 +1,8 @@
 # User Guide
 
+Moving from v0.1.0 to v0.2.0? Read the
+[migration guide](v0-2-0-migration-guide.md) first.
+
 This guide explains how to use the generated project after rendering it from
 the template.
 
@@ -30,10 +33,12 @@ their own flags wherever they override `RUSTFLAGS`. See the
 [Polonius policy](polonius.md) before changing the toolchain or borrow-centric
 APIs.
 
-Development builds use the default LLVM backend. On Linux targets,
-`.cargo/config.toml` configures clang to link with `mold` so local debug builds
-link quickly. Coverage generation uses `lld` instead because LLVM coverage
-tools expect LLVM-compatible linker behaviour.
+Development builds use the default LLVM backend; Cranelift is not part of the
+build standard (see the
+[ADR 0002, addendum on the Cranelift exclusion](adrs/adr-0002-toolchain-scope-for-the-engine-graph.md#addendum-cranelift-is-not-part-of-the-build-standard)).
+On Linux targets, `.cargo/config.toml` configures clang to link with `mold` so
+local debug builds link quickly. Coverage generation uses `lld` instead because
+LLVM coverage tools expect LLVM-compatible linker behaviour.
 
 Rendered CI installs `rust-analyzer` with `rustup component add rust-analyzer`
 after the pinned toolchain is available, so editors and analysis tools use the

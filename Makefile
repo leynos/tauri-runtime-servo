@@ -25,8 +25,10 @@ RUST_FLAGS ?=
 RUST_FLAGS := $(INHERITED_RUST_FLAGS) -D warnings $(RUST_FLAGS)
 DEV_LINKER_FLAGS ?= $(if $(filter Linux,$(shell uname -s)),-C link-arg=-fuse-ld=mold)
 # Development builds run the compiler frontend on eight threads and use the
-# default LLVM backend. Coverage and release omit these flags: instrumented
-# coverage and release linking keep their own.
+# default LLVM backend; Cranelift is not part of the build standard (see the
+# addendum to docs/adrs/adr-0002-toolchain-scope-for-the-engine-graph.md).
+# Coverage and release omit these flags: instrumented coverage and release
+# linking keep their own.
 DEV_CODEGEN_FLAGS ?= -Zthreads=8
 DEV_RUST_FLAGS ?= $(RUST_FLAGS) $(DEV_CODEGEN_FLAGS) $(DEV_LINKER_FLAGS)
 WHITAKER_RUST_FLAGS ?= $(DEV_RUST_FLAGS)
