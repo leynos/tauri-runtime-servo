@@ -57,7 +57,6 @@ jobs:
       - name: Setup Rust
         uses: leynos/shared-actions/.github/actions/setup-rust@46fdc6895e463f3b4eb6f015cdb983ba4b4e705f
         with:
-          rustflags: -Zpolonius=next
           install-mold: 'true'
           install-clang-lld: 'true'
       - name: Log Rust compiler configuration
@@ -83,16 +82,16 @@ jobs:
       - name: Log coverage linker configuration
         run: |
           echo "Coverage linker: clang"
-          echo "Coverage RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld"
+          echo "Coverage RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld"
           echo "Coverage CFLAGS: -fuse-ld=lld"
           echo "Coverage LDFLAGS: -fuse-ld=lld"
       - name: Test and Measure Coverage
         uses: leynos/shared-actions/.github/actions/generate-coverage@46fdc6895e463f3b4eb6f015cdb983ba4b4e705f
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld
           # The doctest run reads RUSTDOCFLAGS, as `make test` sets it.
-          RUSTDOCFLAGS: --cfg docsrs -D warnings -Zpolonius=next
+          RUSTDOCFLAGS: --cfg docsrs -D warnings
           CFLAGS: -fuse-ld=lld
           LDFLAGS: -fuse-ld=lld
         with:

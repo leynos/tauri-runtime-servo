@@ -24,15 +24,13 @@ settings, and documented starter code. Library projects render `src/lib.rs`.
 Application projects render `src/main.rs`, `src/lib.rs`, release automation, and
 `[package.metadata.binstall]` metadata for binary installation.
 
-This project enables the Polonius alpha borrow checker (`-Zpolonius=next`) on
-its dated nightly toolchain. The checked-in Cargo configuration supplies the
-flag to normal builds and editor tooling, while the Makefile and workflows
-re-state it wherever they override `RUSTFLAGS`. See the
+This project uses the Polonius alpha borrow checker, the default on its dated
+nightly toolchain, so no flag selects it. The Makefile and workflows state
+their own flags wherever they override `RUSTFLAGS`. See the
 [Polonius policy](polonius.md) before changing the toolchain or borrow-centric
 APIs.
 
-Development builds use the default LLVM backend; Cranelift is not part of the
-build standard (concordat ADR-0004, review due May 2027). On Linux targets,
+Development builds use the default LLVM backend. On Linux targets,
 `.cargo/config.toml` configures clang to link with `mold` so local debug builds
 link quickly. Coverage generation uses `lld` instead because LLVM coverage
 tools expect LLVM-compatible linker behaviour.
@@ -129,8 +127,7 @@ The generated `Makefile` exposes these public targets:
 - `make test-workflow-contracts` runs the pinned shared CV-005 checker over the
   repository, using the selection in `.github/cv005.toml`.
 - `make install-build-tools` installs the pinned `mold` release, verified
-  against `tools/mold/SHA256SUMS`, and the Cranelift component for the pinned
-  nightly. `make install-cranelift` installs only the component.
+  against `tools/mold/SHA256SUMS`, and the pinned toolchain.
 - `make check-build-tools`, `make check-rust-toolchain`, and
   `make check-coverage-tools` report missing tools and never install anything.
 - `make build` builds the debug target.
