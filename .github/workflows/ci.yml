@@ -29,7 +29,6 @@ jobs:
       - name: Setup Rust
         uses: leynos/shared-actions/.github/actions/setup-rust@46fdc6895e463f3b4eb6f015cdb983ba4b4e705f
         with:
-          rustflags: -Zpolonius=next
           # mold accelerates dev builds; coverage uses lld for llvm-tools compatibility.
           install-mold: 'true'
           install-clang-lld: 'true'
@@ -85,12 +84,9 @@ jobs:
         with:
           python-version: '3.x'
       # The shared action owns the installer version, its archive checksums,
-      # the bootstrap cache and the no-source-fallback policy. Cranelift is
-      # installed because development builds select that codegen backend.
+      # the bootstrap cache and the no-source-fallback policy.
       - name: Install Whitaker
         uses: leynos/shared-actions/.github/actions/install-whitaker@0eabb6bc07148981de5da395e30cd78d83f5c7c2
-        with:
-          cranelift: 'true'
       - name: Audit dependencies
         if: github.actor != 'dependabot[bot]'
         run: make audit
@@ -112,16 +108,16 @@ jobs:
       - name: Log coverage linker configuration
         run: |
           echo "Coverage linker: clang"
-          echo "Coverage RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld"
+          echo "Coverage RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld"
           echo "Coverage CFLAGS: -fuse-ld=lld"
           echo "Coverage LDFLAGS: -fuse-ld=lld"
       - name: Test and Measure Coverage
         uses: leynos/shared-actions/.github/actions/generate-coverage@46fdc6895e463f3b4eb6f015cdb983ba4b4e705f
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld
           # The doctest run reads RUSTDOCFLAGS, as `make test` sets it.
-          RUSTDOCFLAGS: --cfg docsrs -D warnings -Zpolonius=next
+          RUSTDOCFLAGS: --cfg docsrs -D warnings
           CFLAGS: -fuse-ld=lld
           LDFLAGS: -fuse-ld=lld
         with:

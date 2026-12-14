@@ -11,10 +11,11 @@ Proposed.
 ## Context and problem statement
 
 This repository builds with a dated nightly compiler, the Polonius alpha borrow
-checker (`-Zpolonius=next`), a development code generator, and the mold linker.
-The [Polonius policy](../polonius.md) records that contract. Its Makefile
-applies at least four distinct flag sets: development, Whitaker, release, and
-coverage.
+checker, a development code generator, and the mold linker. The
+[Polonius policy](../polonius.md) records that contract. Its Makefile applies
+at least three distinct flag sets by default: development (which Whitaker
+shares, because `WHITAKER_RUST_FLAGS` defaults to `DEV_RUST_FLAGS`), release,
+and coverage.
 
 Servo pins its own stable compiler for each release: Rust 1.97.1 for 0.7.0 and
 Rust 1.99.1 for 0.8.0 and current main. It is a very large dependency that
@@ -100,3 +101,18 @@ the cost of one pin bump. Accept this record with those figures.
 - Whether the pinned nightly builds Servo 0.8.0 at all.
 - Whether the release build of a distributed application may differ in
   compiler from the tested development build.
+
+## Addendum: Cranelift is not part of the build standard
+
+This addendum leaves the status above unchanged. The LLVM backend is the build
+standard for every flag set this record lists. The Cranelift backend was
+removed from development builds, from the pinned toolchain's component list,
+and from CI. Concordat ADR-0004 and the user ruling of 14 November 2026 record
+the decision, and the review is due on 14 May 2027. The removed
+`make install-cranelift` target and the `--cranelift-only` installer option
+installed the `rustc-codegen-cranelift-preview` component, which the toolchain
+no longer carries. The [migration guide](../v0-2-0-migration-guide.md) lists
+what a contributor must remove locally.
+
+If a later ruling accepts or rejects Cranelift, record that change as a further
+addendum rather than editing this one.

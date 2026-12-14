@@ -53,41 +53,36 @@ Testing" section for behaviour, and promote surviving mutants into new tests.
 
 ### Polonius borrow checker
 
-This project compiles with the Polonius alpha analysis (`-Zpolonius=next`) on
-the dated nightly pinned in `rust-toolchain.toml`. `.cargo/config.toml`
-supplies the flag by default; Makefile recipes and workflows that set
-`RUSTFLAGS` must re-state it because the environment value overrides Cargo
-configuration. See [the Polonius policy](polonius.md) for the borrow-centric
-API and audit-tag conventions.
+This project compiles with the Polonius alpha analysis on the dated nightly
+pinned in `rust-toolchain.toml`. The analysis is the default on nightlies from
+2026-08-06, so no flag selects it. Makefile recipes and workflows that set
+`RUSTFLAGS` state every flag they need, because the environment value overrides
+Cargo configuration: development recipes restate `-D warnings` and the
+build-standard flags, and coverage states `-D warnings` and the `lld` link
+flag. See [the Polonius policy](polonius.md) for the borrow-centric API and
+audit-tag conventions.
 
-Generated CI and coverage workflows pass this base flag through the shared
-`setup-rust` action's `rustflags` input, and coverage overrides repeat it
-alongside their `lld` linker flag. The application release workflow keeps it
-too: it selects the same dated nightly as development and sets
-`RUSTFLAGS=-Zpolonius=next` for both the native and cross legs, so tagged
-source that needs the borrow-checker analysis releases unchanged. The other
-nightly development flags are still cleared, so a released artefact carries
-only the flag its source needs. Library renders do not include `release.yml`.
-The pinned revision must expose the `rustflags` input; contract tests assert
-these inputs and combined flags.
+Generated CI and coverage workflows take their base `RUSTFLAGS` from the shared
+`setup-rust` action, whose default is `-D warnings`; coverage overrides repeat
+it alongside their `lld` linker flag. Library renders do not include
+`release.yml`. Contract tests assert these inputs and combined flags.
 
 Development builds use the default LLVM backend; Cranelift is not part of the
-build standard (concordat ADR-0004, review due May 2027). On Linux targets,
-`.cargo/config.toml` configures clang to link with `mold` so debug builds link
-quickly. Coverage generation uses `lld` because LLVM coverage tooling expects
-LLVM-compatible linker behaviour.
+build standard (see the
+[ADR 0002, addendum on the Cranelift exclusion](adrs/adr-0002-toolchain-scope-for-the-engine-graph.md#addendum-cranelift-is-not-part-of-the-build-standard)).
+On Linux targets, `.cargo/config.toml` configures clang to link with `mold` so
+debug builds link quickly. Coverage generation uses `lld` because LLVM coverage
+tooling expects LLVM-compatible linker behaviour.
 
 ### Build tools and effective flags
 
 `make check-rust-toolchain` verifies the pinned toolchain and its required
 components without installing anything. `make install-build-tools` installs the
-pinned `mold` release, verified against `tools/mold/SHA256SUMS`, and the
-Cranelift component for the pinned nightly; `make install-cranelift` installs
-only that component. `make check-build-tools` and `make check-coverage-tools`
-are read-only: they report missing tools and never install. Both install
-targets require `rustup`; `make install-build-tools` also needs `curl`, `tar`,
-and `sha256sum` on Linux, where it downloads and verifies the pinned `mold`
-archive.
+pinned `mold` release, verified against `tools/mold/SHA256SUMS`, and the pinned
+toolchain. `make check-build-tools` and `make check-coverage-tools` are
+read-only: they report missing tools and never install.
+`make install-build-tools` requires `rustup`, and on Linux also needs `curl`,
+`tar`, and `sha256sum` to download and verify the pinned `mold` archive.
 
 The development flags live in two places. `.cargo/config.toml` supplies
 `-Zthreads=8` to bare Cargo commands, and the Makefile composes the same values
@@ -96,9 +91,7 @@ rather than merging them, so the Linux `cfg` table repeats every flag as well
 as the `mold` link argument, and an assigned `RUSTFLAGS` environment variable
 replaces all of them. Coverage and release therefore use their own composed
 routes and omit the threading defaults. Whitaker uses the development flags.
-The release route keeps `-Zpolonius=next` only for a project whose source needs
-the borrow-checker analysis; every other project clears `RUSTFLAGS` and uses
-stable Cargo, which cannot parse nightly-only flags.
+The release route adds no flags and builds on the pinned toolchain.
 
 Rendered CI installs `rust-analyzer` with `rustup component add rust-analyzer`
 after the toolchain is available, so editors and agents use the same pinned
@@ -177,16 +170,13 @@ The matrix keeps `fail-fast` disabled so one broken leg does not hide whether
 the others build. Linux, Windows, and FreeBSD targets build inside `cross`;
 both macOS targets build natively with `cargo` on `macos-15-intel` and
 `macos-latest`, because `cross` has no Apple image. Every leg clears the
-nightly development flags, and every cross-built Linux leg overrides the
-development `clang` configuration: the container has gcc and no clang. The
-x86_64 leg links with `cc`, while `aarch64-*` legs use the image's
-target-prefixed `aarch64-linux-gnu-gcc` driver, so the override is written per
-matrix target because its variable name carries the target. The toolchain
-follows the project's borrow-checker mode: a project that enables the analysis
-releases on the dated nightly that `rust-toolchain.toml` pins, with
-`RUSTFLAGS=-Zpolonius=next`, while every other project releases on stable with
-an empty `RUSTFLAGS`. Each artefact gets a `shasum -a 256` checksum file beside
-the binary.
+development flags, and every cross-built Linux leg overrides the development
+`clang` configuration: the container has gcc and no clang. The x86_64 leg links
+with `cc`, while `aarch64-*` legs use the image's target-prefixed
+`aarch64-linux-gnu-gcc` driver, so the override is written per matrix target
+because its variable name carries the target. Releases build on the dated
+nightly that `rust-toolchain.toml` pins. Each artefact gets a `shasum -a 256`
+checksum file beside the binary.
 
 ## Spelling policy
 

@@ -761,11 +761,11 @@ Accessibility remains behind the `accessibility_enabled` preference.
 | Main rendering dependencies       | Surfman 0.14.0; WebRender 0.70.1; raw-window-handle 0.6 | Integrate through raw handles and the public rendering contract.   |
 | Main shell/example window library | Winit 0.30.13                                           | This does not require the runtime to use Servo's shell event loop. |
 
-The runtime workspace requires its dated nightly and Polonius flags. Build
-Servo alone with its release compiler as a control. Then compile and launch the
-combined dependency graph with the workspace pin. Record both compiler versions
-and target triples. An incompatible pair blocks host qualification until a
-reviewed pin or patch passes the same comparison.
+The runtime workspace requires its dated nightly, which enables Polonius by
+default. Build Servo alone with its release compiler as a control. Then compile
+and launch the combined dependency graph with the workspace pin. Record both
+compiler versions and target triples. An incompatible pair blocks host
+qualification until a reviewed pin or patch passes the same comparison.
 [Workspace toolchain](../rust-toolchain.toml), [Polonius policy](polonius.md).
 
 The workspace flags would otherwise apply to the whole Servo and mozjs graph:
