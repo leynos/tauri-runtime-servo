@@ -37,6 +37,7 @@ documentation set.
   proposes how the workspace compiler flags relate to the Servo build.
 - [Design review](design-review.md) records the evidence, risks, and conditions
   for proceeding with the prototype.
+- [Stock Servo experiment](stock-servo.md) records the first input blocker.
 - [Delivery roadmap](roadmap.md) sequences the work from the first terminal
   fixture to qualification on each supported desktop target.
 

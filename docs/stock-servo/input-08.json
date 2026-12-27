@@ -1,0 +1,274 @@
+{
+  "engine": "Version: Servo 0.8.0-4e136d8ef",
+  "profile": "both",
+  "flags": [
+    "--pref=dom_webgl2_enabled=true",
+    "--pref=dom_intersection_observer_enabled=true"
+  ],
+  "hashes": {
+    "/5/index.html": "af67db4106e3af8538eaf665b0908ec08b29943a2f9a99f95f53a53a82d08c36",
+    "/5/xterm.js": "f0aea0f75f48559013ae6643c2479dd737d26da42d5524e6d2b70915ae6523c7",
+    "/5/xterm.css": "832f3f2c603b43ad4351ff04970150cc7a873014276db126a6065c6dd81e4872",
+    "/5/canvas.js": "0de8c8c4685f21c06f6022a1ab0c48673ecba2330d3238bf39f3d0ec7607c053",
+    "/5/webgl.js": "0c9c48c9391c4cee816eacf95699dbde97e8cc8f191e87f3a571e73d214c8df8",
+    "/6/index.html": "6aea93bc5aa07a39591701883a697400dc1c29d55b8cb89df39dbb142a9388f7",
+    "/6/entry.js": "50f74a44ad7bcbdd8ef09419cd9390b4045ab1b007db996c6159bf14b9d69f05",
+    "/6/entry.css": "9107b809e040da122ab7f76b273f39866defab9e4a2863e4ca03a7aca2b17d23"
+  },
+  "results": [
+    {
+      "version": "6.0",
+      "requested": "dom",
+      "rows": 45,
+      "selection": "A-79",
+      "observer": "function",
+      "width": 10,
+      "cols": 151,
+      "focused": "TEXTAREA",
+      "webgl2": "function",
+      "viewport": [
+        1100,
+        748
+      ],
+      "dpi": 1,
+      "actual": "dom",
+      "hit": true,
+      "bitmap": "function",
+      "font": "Menlo, \"DejaVu Sans Mono\", Consolas, \"Lucida Console\", monospace",
+      "keys": [
+        "x",
+        "y",
+        "z"
+      ],
+      "other": "B-79",
+      "line": "A-79xyz",
+      "exactEcho": true,
+      "panes": {
+        "events": [
+          [
+            "keydown",
+            "Shift",
+            false,
+            null,
+            0,
+            16,
+            16,
+            "TEXTAREA"
+          ],
+          [
+            "keydown",
+            "K",
+            true,
+            null,
+            0,
+            75,
+            75,
+            "TEXTAREA"
+          ],
+          [
+            "keypress",
+            "K",
+            true,
+            null,
+            0,
+            75,
+            75,
+            "TEXTAREA"
+          ],
+          [
+            "input",
+            null,
+            null,
+            "K",
+            null,
+            0,
+            null,
+            "TEXTAREA"
+          ],
+          [
+            "keyup",
+            "Shift",
+            true,
+            null,
+            0,
+            16,
+            16,
+            "TEXTAREA"
+          ],
+          [
+            "keyup",
+            "k",
+            false,
+            null,
+            0,
+            75,
+            75,
+            "TEXTAREA"
+          ],
+          [
+            "keydown",
+            "k",
+            false,
+            null,
+            0,
+            75,
+            75,
+            "TEXTAREA"
+          ],
+          [
+            "data",
+            "k"
+          ],
+          [
+            "keyup",
+            "k",
+            false,
+            null,
+            0,
+            75,
+            75,
+            "TEXTAREA"
+          ]
+        ],
+        "a": "A-79xyz",
+        "b": "B-79",
+        "columns": [
+          72,
+          72
+        ],
+        "original": 151,
+        "visible": "6e85fed8cf04624a805a726f3b3686e5e80d864861ea03645d6fc6e94e889a1c",
+        "loss": "no live context",
+        "after": "DOM",
+        "matched": false
+      }
+    },
+    {
+      "version": "6.0",
+      "requested": "webgl",
+      "dpi": 1,
+      "rows": 45,
+      "font": "Menlo, \"DejaVu Sans Mono\", Consolas, \"Lucida Console\", monospace",
+      "viewport": [
+        1100,
+        748
+      ],
+      "cols": 151,
+      "hit": true,
+      "focused": "TEXTAREA",
+      "webgl2": "function",
+      "selection": "A-79",
+      "bitmap": "function",
+      "actual": "webgl",
+      "observer": "function",
+      "width": 10,
+      "line": "A-79xyz",
+      "keys": [
+        "x",
+        "y",
+        "z"
+      ],
+      "other": "B-79",
+      "exactEcho": true,
+      "panes": {
+        "events": [
+          [
+            "keydown",
+            "Shift",
+            false,
+            null,
+            0,
+            16,
+            16,
+            "TEXTAREA"
+          ],
+          [
+            "keydown",
+            "K",
+            true,
+            null,
+            0,
+            75,
+            75,
+            "TEXTAREA"
+          ],
+          [
+            "keypress",
+            "K",
+            true,
+            null,
+            0,
+            75,
+            75,
+            "TEXTAREA"
+          ],
+          [
+            "input",
+            null,
+            null,
+            "K",
+            null,
+            0,
+            null,
+            "TEXTAREA"
+          ],
+          [
+            "keyup",
+            "Shift",
+            true,
+            null,
+            0,
+            16,
+            16,
+            "TEXTAREA"
+          ],
+          [
+            "keyup",
+            "k",
+            false,
+            null,
+            0,
+            75,
+            75,
+            "TEXTAREA"
+          ],
+          [
+            "keydown",
+            "k",
+            false,
+            null,
+            0,
+            75,
+            75,
+            "TEXTAREA"
+          ],
+          [
+            "data",
+            "k"
+          ],
+          [
+            "keyup",
+            "k",
+            false,
+            null,
+            0,
+            75,
+            75,
+            "TEXTAREA"
+          ]
+        ],
+        "a": "A-79xyz",
+        "b": "B-79",
+        "columns": [
+          72,
+          72
+        ],
+        "original": 151,
+        "visible": "77919e1efd6207569ea8a90ec162a7ed7764a410f8d8b97a38deb1d6b6a03a09",
+        "loss": "extension unavailable",
+        "after": "WebGL",
+        "matched": false
+      }
+    }
+  ]
+}

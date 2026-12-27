@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Historical terminal control</title>
+<link rel="stylesheet" href="xterm.css">
+<script src="xterm.js"></script>
+<script src="canvas.js"></script>
+<script src="webgl.js"></script>
+<body style="background:#171717">
+<script>
+  // Match the two numbered sessions of Velocetty's browser replay without a PTY.
+  window.fixtureTerminals = new Map();
+  const requested = new URLSearchParams(location.search).get('renderer');
+  for (const session of ['A', 'B']) {
+    const pane = document.body.appendChild(document.createElement('div'));
+    pane.style.visibility = session === 'A' ? 'visible' : 'hidden';
+    const term = new Terminal({cols: 80, rows: 24, fontFamily: 'monospace', fontSize: 14});
+    term.open(pane);
+    if (requested === 'canvas') term.loadAddon(new CanvasAddon.CanvasAddon());
+    if (requested === 'webgl') term.loadAddon(new WebglAddon.WebglAddon());
+    pane.dataset.renderer = requested;
+    term.onData(text => { if (text) term.write(text); });
+    term.write(Array.from({length: 80}, (_, i) => session + '-' + i).join('\r\n'));
+    window.fixtureTerminals.set(session, term);
+  }
+</script>
+</body>
