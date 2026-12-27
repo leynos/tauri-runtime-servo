@@ -1,0 +1,23 @@
+[package]
+name = "servo-terminal-embed-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+embedder_traits = { package = "servo-embedder-traits", git = "https://github.com/leynos/servo", rev = "a958feef1612c08863f485c1aadf6d111b586b3c" }
+euclid = "0.22"
+rustls = { version = "0.23", default-features = false, features = ["logging", "std", "tls12", "aws_lc_rs"] }
+servo = { git = "https://github.com/leynos/servo", rev = "a958feef1612c08863f485c1aadf6d111b586b3c", default-features = false, features = ["aws-lc-rs", "bundled", "clipboard", "js_jit", "multiprocess", "webgl"] }
+tracing = "0.1.44"
+url = "2.5"
+winit = "0.30.13"
+
+[profile.dev]
+debug = 0
+incremental = false
