@@ -1,0 +1,14 @@
+{
+  "productName": "Velocetty Servo experiment",
+  "version": "0.1.0",
+  "identifier": "net.leynos.velocetty.servo-experiment",
+  "build": {
+    "frontendDist": "assets"
+  },
+  "app": {
+    "windows": []
+  },
+  "bundle": {
+    "active": false
+  }
+}

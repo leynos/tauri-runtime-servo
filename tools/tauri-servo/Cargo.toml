@@ -1,0 +1,28 @@
+[package]
+name = "tauri-servo-runtime-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+dirs = "7"
+tauri = { git = "https://github.com/tauri-apps/tauri", rev = "81bfb7ca8f1a17be1e48c9b0d167c77b2137f9d3", default-features = false }
+tauri-runtime = { git = "https://github.com/tauri-apps/tauri", rev = "81bfb7ca8f1a17be1e48c9b0d167c77b2137f9d3" }
+tauri-utils = { git = "https://github.com/tauri-apps/tauri", rev = "81bfb7ca8f1a17be1e48c9b0d167c77b2137f9d3" }
+servo-terminal-embed-probe = { path = "../servo-embed" }
+embedder_traits = { package = "servo-embedder-traits", git = "https://github.com/leynos/servo", rev = "a958feef1612c08863f485c1aadf6d111b586b3c" }
+servo = { git = "https://github.com/leynos/servo", rev = "a958feef1612c08863f485c1aadf6d111b586b3c", default-features = false, features = ["aws-lc-rs", "bundled", "clipboard", "js_jit", "multiprocess", "webgl"] }
+winit = "0.30.13"
+url = "2.5"
+rustls = { version = "0.23", default-features = false, features = ["logging", "std", "tls12", "aws_lc_rs"] }
+euclid = "0.22"
+tracing = "0.1.44"
+
+[build-dependencies]
+tauri-build = { git = "https://github.com/tauri-apps/tauri", rev = "81bfb7ca8f1a17be1e48c9b0d167c77b2137f9d3" }
+
+[profile.dev]
+debug = 0
+incremental = false

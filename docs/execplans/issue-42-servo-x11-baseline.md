@@ -45,7 +45,7 @@ experimental branch. Do not change system graphics settings.
 - [x] Exercise native pane switching and split rendering: the resized
   [capture](../servo-x11-baseline/switch.png) shows `A-79Kk` and `B-79xyz`; the
   child exited zero after close.
-- [ ] Assess Tauri 3 integration and record remaining gates.
+- [x] Assess Tauri 3 integration and record remaining gates.
 
 ## Decision log
 
@@ -109,8 +109,9 @@ contains exact fixture hashes, captures, build cost and driver observations.
 Standalone unit tests and the ordered local gates passed: `make check-fmt`,
 `make lint`, `make test`, `make test-ui`, `make test-workflow-contracts`,
 `make markdownlint`, `make nixie` and `make spelling`. The native GPU and
-human-observed gates remain open; the separate #43 adapter milestone is outside
-this branch.
+human-observed gates remain open; the [#43 adapter](../servo-tauri-runtime.md)
+now launches both renderers with separate per-pane observations. A remap trial
+showed an extra key.
 
 ## Preflight findings
 
