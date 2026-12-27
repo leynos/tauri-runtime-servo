@@ -78,3 +78,19 @@ The same patch passed the standalone and split checks on both tags in WSL2.
 Reversing it and rebuilding 0.9.0 restored both failures. See the
 [comparison](../stock-servo.md#results-on-wsl2-and-xvfb). No stock release
 passed Shift+K. Keep #42 blocked.
+
+## Downstream compatibility checks
+
+Keep all engine branches on leynos/servo. Start the stack with a platform
+keypress test and the proven mapping. Measure the exact bytes from both
+renderers using X11, a disposable clipboard and XCompose. A browser window
+closed by Ctrl+W counts as failure. If shell shortcuts intercept input, add an
+opt-in terminal mode as the next layer. Repeat with the same assets with and
+without that switch. Keep normal browser behaviour by default. Test the fork
+with the standalone reproducer, the split checks and the real keyboard matrix.
+Retain the native X11 and human qualification gates.
+
+Both layers are in leynos/servo stack #3. The second layer passed 11 of 11
+cases on each renderer. The fixture also passed external replay, resize and
+window close. See the [evidence](../stock-servo.md#velocetty-replay). The
+separate embedded host still needs to prove its own keyboard routing.

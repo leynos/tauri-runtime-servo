@@ -1,6 +1,7 @@
 /** @file Drive a disposable stock Servo process on a private Xvfb display. */
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { configureCompose, inputMatrix } from "./input";
 import { trace } from "./trace";
 import { split } from "./split";
 import { assets, matrix, summarize } from "./probe";
@@ -19,12 +20,24 @@ const preferences = new Map([
 	],
 ]);
 const flags = preferences.get(profile);
+// Opt in only on a fork build that exposes the shell's terminal switch.
+if (process.env.SERVO_TERMINAL_INPUT === "1") flags?.push("--terminal-input");
 if (!flags || !output)
 	throw Error(
 		"Pass servoshell, old tree, new tree, output directory and profile",
 	);
 if (!process.env.DISPLAY || !process.env.XAUTHORITY?.includes("xvfb-run."))
 	throw Error("Use a private Xvfb display");
+const inputMode = process.env.SERVO_INPUT === "1";
+const inputRenderer = process.env.SERVO_INPUT_RENDERER ?? "dom";
+if (inputMode) {
+	if (
+		process.env.SERVO_SPLIT === "1" ||
+		!["dom", "webgl"].includes(inputRenderer)
+	)
+		throw Error("Input mode requires dom or webgl without split mode");
+	configureCompose();
+}
 await mkdir(output);
 const files = assets(oldTree, newTree);
 const hashes: Record<string, string> = {};
@@ -79,8 +92,12 @@ async function command(route: string, body?: object) {
 const evaluate = (script: string) =>
 	command("/execute/sync", { script, args: [] });
 
-async function until(check: () => Promise<boolean>, message: string) {
-	for (let attempt = 0; attempt < 60; attempt++) {
+async function until(
+	check: () => Promise<boolean>,
+	message: string,
+	attempts = 60,
+) {
+	for (let attempt = 0; attempt < attempts; attempt++) {
 		if (child.exitCode !== null) throw Error("Servo exited: " + child.exitCode);
 		if (await check()) return;
 		await Bun.sleep(150);
@@ -165,26 +182,30 @@ async function exercise(version: string, requested: string) {
   `);
 	await capture(name + "-typed");
 	const report = { version, requested, ...initial, ...input };
+	const shortcuts = inputMode ? await inputMatrix(evaluate) : undefined;
 	const panes =
 		process.env.SERVO_SPLIT === "1" && version === "6.0"
 			? await split({ evaluate, capture }, name)
 			: undefined;
 	const frames =
-		!panes && requested === "dom"
+		!shortcuts && !panes && requested === "dom"
 			? await trace({ evaluate, capture }, name)
 			: undefined;
-	return { ...report, exactEcho: summarize(report), frames, panes };
+	return { ...report, exactEcho: summarize(report), frames, panes, shortcuts };
 }
 
 try {
 	await until(
 		async () => (await command("/status").catch(() => null))?.ready,
 		"WebDriver unavailable",
+		400, // A cold debug shell can spend tens of seconds loading under I/O pressure.
 	);
 	const created = await command("/session", { capabilities: {} });
 	session = "/session/" + created.sessionId;
 	const results = [];
 	for (const { version, renderer } of matrix) {
+		if (inputMode && (version !== "6.0" || renderer !== inputRenderer))
+			continue;
 		if (process.env.SERVO_SPLIT === "1" && version !== "6.0") continue;
 		try {
 			results.push(await exercise(version, renderer));
@@ -197,7 +218,14 @@ try {
 			JSON.stringify({ engine, profile, flags, hashes, results }, null, 2),
 		);
 	}
-	if (results.some((row) => !row.exactEcho || row.panes?.matched === false))
+	if (
+		results.some(
+			(row) =>
+				!row.exactEcho ||
+				row.panes?.matched === false ||
+				row.shortcuts?.matched === false,
+		)
+	)
 		process.exitCode = 1;
 } finally {
 	site.stop(true);

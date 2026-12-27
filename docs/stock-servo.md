@@ -142,6 +142,82 @@ patched builds also passed all five ordinary echo requests with both
 preferences enabled. This experiment does not qualify composition, non-Latin
 text, shortcuts or a stock release. Keep embedding on hold.
 
+## Terminal input on the downstream fork
+
+Use the three fixture paths from the split check above and an absolute path to
+the fork's servoshell. Install xkbcomp, xsel and the US XKB definitions. Use a
+separate disposable Xvfb for each run. The probe loads a US keymap with right
+Alt as Compose and sets that display's clipboard. Never use a personal desktop
+session. Keep the CPU load low enough to finish the WebDriver requests before
+their deadlines.
+
+```bash
+unset WAYLAND_DISPLAY
+export WINIT_UNIX_BACKEND=x11
+for renderer in dom webgl; do
+  SERVO_TERMINAL_INPUT=1 SERVO_INPUT=1 SERVO_INPUT_RENDERER="$renderer" \
+    xvfb-run -a -s '-noreset -screen 0 1440x1000x24' \
+    bun tools/stock-servo/run.ts "$SERVO" "$OLD" "$NEW" "$OUT/$renderer" both
+done
+```
+
+Omit `SERVO_TERMINAL_INPUT` for the control and choose a new output root. The
+switch adds `--terminal-input` only on request. It changes Ctrl and Alt
+shortcut routing in the focused shell WebView. An embedded application owns its
+own key routing. Do not pass this option to a stock binary.
+
+Inspect `results[0].shortcuts.observations` in each report. The probe compares
+the UTF-8 bytes from each xterm.js data callback with the expected stream and
+requires no input in B. Event rows contain type, key, code, character code, key
+code, Ctrl, Alt, Shift, data and composition state. The raw Ctrl+V case expects
+byte 22. The paste case reserves Ctrl+V through the fixture's existing key
+handler for one event, then checks for the actual clipboard text inside
+bracketed paste delimiters with a carriage return. XCompose checks one composed
+é. It does not exercise every input method.
+
+### Comparison on the fork
+
+Use [layer one](https://github.com/leynos/servo/pull/1) at `fddaad06` for the
+control and [layer two](https://github.com/leynos/servo/pull/2) at `a958feef`
+for terminal mode. Both descend from Servo `1de54d6d`. Use the locked build
+above without applying the patch file, which is already present as source in
+both layers. Build banners made before committing the changes show the parent
+SHA. The comparison used fixture `e8d17ad1` with the same JavaScript digest in
+all four runs.
+
+| Input group        | Expected bytes             | Layer one         | Layer two with terminal mode |
+| ------------------ | -------------------------- | ----------------- | ---------------------------- |
+| Ctrl+]             | 1d                         | Absent            | Pass                         |
+| Alt+Right          | 1b 5b 31 3b 33 43          | Absent            | Pass                         |
+| Ctrl+3 then Ctrl+8 | 1b 7f                      | Absent            | Pass                         |
+| Ctrl+W             | 17                         | Closed the window | Pass                         |
+| Seven other cases  | See inputCases in input.ts | Pass              | Pass                         |
+
+Both DOM and WebGL passed 7 of 11 cases on the first layer and 11 of 11 on the
+second. The split test passed on both layers. During development, clicking the
+WebView once changed the result from 7 to 11. Giving the WebView initial focus
+in terminal mode removed that prerequisite. Close the window through the window
+manager when Ctrl+W belongs to the terminal. Neither layer changes the stock
+release decision.
+
+### Velocetty replay
+
+Repeated the fork checks with the initial-focus correction in Velocetty at
+`00e6b0cf`. The SHA-256 of the JavaScript bundle was
+`2bab4d95105f0045fbb4167b763b6a4c38a3ac2122b0fc2890c45b29fb94540d8`. Both
+renderers passed all eleven cases and the two-pane check. All five ordinary
+echo requests passed. A cold WebDriver startup exceeded the old nine-second
+retry window on an earlier run. Allow up to 400 startup polls while keeping the
+shorter page readiness check.
+
+The external host launched the same bundle with `--replay` on two private Xvfb
+displays. After a resize to 1024 by 680, both displayed `A-79Kk` without a
+pointer click. Both launcher processes exited successfully after a window
+manager delete request. An earlier DOM trial showed extra repeated characters
+under load. The final pair disabled X11 auto-repeat on the disposable displays
+to isolate discrete keystrokes. Held-key behaviour remains open. These runs use
+a replay host with no shell grants.
+
 ## Renderer matrix
 
 Repeat the following command with `PROFILE` set to `default`, `observer`,
