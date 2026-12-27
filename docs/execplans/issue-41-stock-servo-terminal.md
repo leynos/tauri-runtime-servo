@@ -102,3 +102,8 @@ explicitly refocused the terminal. Remove that repair in terminal mode and
 exercise the native transition in isolation. Retain the previous stock
 decision. The approved #42 exploration uses a separate native event loop with
 the fork and must test this transition independently.
+
+The third downstream layer passed the standalone transfer and both real
+pane-switch replays. The [results](../stock-servo.md#x11-focus-transfer) also
+record the extended keyboard matrix. The embedding still needs its own native
+input and shutdown evidence.

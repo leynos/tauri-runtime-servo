@@ -208,7 +208,7 @@ release decision.
 
 Repeated the fork checks with the initial-focus correction in Velocetty at
 `00e6b0cf`. The SHA-256 of the JavaScript bundle was
-`2bab4d95105f0045fbb4167b763b6a4c38a3ac2122b0fc2890c45b29fb94540d8`. Both
+`2bab4d95105f0045fbb4167b763b6a4c44b914f432472910f1ad91d5102b5f71`. Both
 renderers passed all eleven cases and the two-pane check. All five ordinary
 echo requests passed. A cold WebDriver startup exceeded the old nine-second
 retry window on an earlier run. Allow up to 400 startup polls while keeping the
@@ -254,6 +254,14 @@ focused textarea blurred. A second click masked the loss.
 whether an input method is visible. On X11 a delayed disable notification can
 arrive after the next editor has already opened its input method. The expected
 result is `B-79xyz` without manual focus repair.
+
+The [third layer](https://github.com/leynos/servo/pull/4) at `13cd31d` keeps
+the new editor focused on X11. All three launches completed eight transfers.
+The external host showed `A-79Kk` and `B-79xyz` on both renderers and exited
+cleanly after a window manager close request. Both renderers passed the split
+check without refocusing B, all 17 input groups passed on each, and all five
+ordinary echo requests passed. The change is confined to servoshell. The
+embedded host owns its event loop and must exercise the same switch itself.
 
 ## Renderer matrix
 
