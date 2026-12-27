@@ -1,12 +1,16 @@
 # Stock Servo terminal experiment
 
-**Decision on 27 December 2026: stop before embedding.** Both releases draw the
+**Decision on 27 December 2026: stop stock embedding.** Both releases draw the
 terminal and echo lowercase input. Both lose Shift+K on the path to xterm.js 6
 in the second session. This blocks the interactive demonstrator in
 [#40](https://github.com/leynos/tauri-runtime-servo/issues/40). Keep Electron
 available. The [patched builds](#results-on-wsl2-and-xvfb) pass this case. The
 experiment is preliminary evidence for [roadmap 1.1.1](roadmap.md) and
 [P-2 to P-4](conformance-gates.md).
+
+The approved exploratory path for #42 and #43 uses the downstream fork on WSL2.
+It leaves stock, native GPU and human qualification open. The standalone shell
+and the embedder each own their native event routing.
 
 ## Minimal reproducer
 
@@ -217,6 +221,39 @@ manager delete request. An earlier DOM trial showed extra repeated characters
 under load. The final pair disabled X11 auto-repeat on the disposable displays
 to isolate discrete keystrokes. Held-key behaviour remains open. These runs use
 a replay host with no shell grants.
+
+### Extended keyboard checks
+
+The runner now includes six more groups. These exercise Space, Return, Tab,
+Shift+Tab, Backspace, Escape, navigation and editing keys, F1 through F12,
+Ctrl+Space, Ctrl+7, Ctrl+backslash and modified arrows and Backspace. All 17
+groups passed on the second layer with both DOM and WebGL. The private evdev
+keymap uses keycodes 67 to 76 and 95 to 96 for the function keys. Inspect the
+keydown records before interpreting a failure. Using symbolic function names in
+xdotool introduced unintended Alt presses on this display.
+
+### X11 focus transfer
+
+The original split check explicitly focused B after selecting it. In terminal
+mode the check now relies on the fixture to transfer focus before Shift+K. The
+historical control retains its explicit focus. Also run the
+[standalone transfer](../tools/stock-servo/focus-transfer.html) on X11.
+
+```bash
+"$SERVO" --terminal-input "file://$PWD/tools/stock-servo/focus-transfer.html"
+```
+
+Leave the window focused and wait for the title to report a pass or failure.
+The page alternates between two textareas eight times. The second fork layer
+failed three of three launches. In the external replay, type Shift+K and k,
+click B, type x, click B again, type yz and select Split. Both renderers showed
+`A-79Kk` and `B-79yz`. The first x went to the document body after the newly
+focused textarea blurred. A second click masked the loss.
+
+[Servo's previous change](https://github.com/servo/servo/pull/43872) checks
+whether an input method is visible. On X11 a delayed disable notification can
+arrive after the next editor has already opened its input method. The expected
+result is `B-79xyz` without manual focus repair.
 
 ## Renderer matrix
 

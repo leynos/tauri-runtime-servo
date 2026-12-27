@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>IME transfer</title>
+<label>First <textarea id="first"></textarea></label>
+<label>Second <textarea id="second"></textarea></label>
+<pre></pre>
+<script>
+  const first = document.querySelector('#first');
+  const second = document.querySelector('#second');
+  const log = document.querySelector('pre');
+  const events = [];
+  for (const type of ['focus', 'blur', 'keydown']) {
+    document.addEventListener(type, event => {
+      events.push(type + " " + event.target.id);
+    }, true);
+  }
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  window.addEventListener('load', async () => {
+    first.focus();
+    // Let each IME open, then replace its owner in one task. A delayed
+    // notification can race with the new focus, so exercise both directions.
+    await wait(600);
+    let from = first;
+    let to = second;
+    for (let round = 0; round < 8; round++) {
+      from.blur();
+      to.focus();
+      await wait(600);
+      if (document.activeElement !== to) {
+        log.textContent = events.join("\n");
+        document.title = 'IME transfer failed';
+        return;
+      }
+      [from, to] = [to, from];
+    }
+    log.textContent = events.join("\n");
+    document.title = 'IME transfer passed';
+  });
+</script>

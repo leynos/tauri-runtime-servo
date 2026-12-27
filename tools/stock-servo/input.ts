@@ -1,9 +1,31 @@
 /** @file Measure xterm.js 6 onData bytes for real X11 shortcuts and XCompose. */
-import { readFileSync } from "node:fs";
-
-const clipboard = "café\npaste";
+import { checkedDisplay, populateClipboard } from "./private-x11";
 
 export const inputCases = [
+	{
+		keys: ["space", "Return", "Tab", "shift+Tab", "BackSpace", "Escape"],
+		expected: " \r\t\x1b[Z\x7f\x1b",
+	},
+	{
+		keys: ["Home", "End", "Insert", "Delete", "Prior", "Next"],
+		expected: "\x1b[H\x1b[F\x1b[2~\x1b[3~\x1b[5~\x1b[6~",
+	},
+	// The private evdev keymap uses 67–76 for F1–F10 and 95–96 for F11–F12.
+	// xdotool resolves the symbolic names with an unintended Alt modifier.
+	{ keys: ["67", "68", "69", "70"], expected: "\x1bOP\x1bOQ\x1bOR\x1bOS" },
+	{
+		keys: ["71", "72", "73", "74", "75", "76", "95", "96"],
+		expected:
+			"\x1b[15~\x1b[17~\x1b[18~\x1b[19~\x1b[20~\x1b[21~\x1b[23~\x1b[24~",
+	},
+	{
+		keys: ["ctrl+space", "ctrl+7", "ctrl+backslash"],
+		expected: "\x00\x1f\x1c",
+	},
+	{
+		keys: ["ctrl+Left", "ctrl+Right", "shift+Up", "alt+BackSpace"],
+		expected: "\x1b[1;5D\x1b[1;5C\x1b[1;2A\x1b\x7f",
+	},
 	{ keys: ["ctrl+c"], expected: "\x03" },
 	{
 		keys: ["Up", "Down", "Right", "Left"],
@@ -20,50 +42,6 @@ export const inputCases = [
 	// A shell shortcut can close the top-level window. Run it last.
 	{ keys: ["ctrl+w"], expected: "\x17" },
 ] as const;
-
-/** Example: disallow a forwarded display even when the authority file looks local. */
-export function privateDisplay(display = "", authority = "") {
-	return (
-		/^:\d+$/.test(display) &&
-		/\/xvfb-run\.[^/]+\/Xauthority(?:\.[^/]+)?$/.test(authority)
-	);
-}
-
-function checkedDisplay() {
-	const display = process.env.DISPLAY;
-	if (!display || !privateDisplay(display, process.env.XAUTHORITY))
-		throw Error("Input mode needs a private Xvfb display");
-	const pid = readFileSync(
-		"/tmp/.X" + display.slice(1) + "-lock",
-		"utf8",
-	).trim();
-	if (
-		!/^\d+$/.test(pid) ||
-		readFileSync("/proc/" + pid + "/comm", "utf8").trim() !== "Xvfb"
-	)
-		throw Error("Refusing to remap a non-Xvfb display");
-	return display;
-}
-
-/** Example: enable Multi_key on right Alt before Servo connects to Xvfb -noreset. */
-export function configureCompose() {
-	const display = checkedDisplay();
-	const keymap = `xkb_keymap {
-		xkb_keycodes { include "evdev+aliases(qwerty)" };
-		xkb_types { include "complete" };
-		xkb_compatibility { include "complete" };
-		xkb_symbols { include "pc+us+inet(evdev)+compose(ralt)" };
-	};`;
-	const setup = Bun.spawnSync(["xkbcomp", "-w0", "-", display], {
-		stdin: Buffer.from(keymap),
-	});
-	if (setup.exitCode !== 0) throw Error("Failed to load XCompose keymap");
-	const check = Bun.spawnSync(["xkbcomp", "-xkb", display, "-"]);
-	if (check.exitCode !== 0 || !check.stdout.toString().includes("Multi_key"))
-		throw Error(
-			"Use xkbcomp and xvfb-run -s '-noreset -screen 0 1440x1000x24'",
-		);
-}
 
 /** Example: a composed é should produce the UTF-8 bytes 195 and 169. */
 export function inspectBytes(
@@ -85,16 +63,7 @@ type Evaluate = (script: string) => Promise<unknown>;
 type Trace = { sent: string[]; other: string[]; events: unknown[] };
 
 async function enablePaste(evaluate: Evaluate) {
-	checkedDisplay();
-	const setup = Bun.spawnSync(["xsel", "-b", "-i"], {
-		stdin: Buffer.from(clipboard),
-		stdout: "ignore",
-		stderr: "ignore",
-	});
-	if (setup.exitCode !== 0) throw Error("Failed to populate private clipboard");
-	const contents = Bun.spawnSync(["xsel", "-b", "-o"]);
-	if (contents.stdout.toString() !== clipboard)
-		throw Error("Clipboard mismatch");
+	populateClipboard();
 	// Reserve Ctrl+V only for this case via the fixture's existing handler.
 	// The browser must dispatch paste from the actual X selection.
 	await evaluate(`

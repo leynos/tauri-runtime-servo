@@ -1,7 +1,8 @@
 /** @file Drive a disposable stock Servo process on a private Xvfb display. */
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { configureCompose, inputMatrix } from "./input";
+import { configureCompose } from "./private-x11";
+import { inputMatrix } from "./input";
 import { trace } from "./trace";
 import { split } from "./split";
 import { assets, matrix, summarize } from "./probe";

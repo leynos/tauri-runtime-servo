@@ -94,3 +94,11 @@ Both layers are in leynos/servo stack #3. The second layer passed 11 of 11
 cases on each renderer. The fixture also passed external replay, resize and
 window close. See the [evidence](../stock-servo.md#velocetty-replay). The
 separate embedded host still needs to prove its own keyboard routing.
+
+### X11 follow-up
+
+A real pointer switch dropped the first key in B. The split check had
+explicitly refocused the terminal. Remove that repair in terminal mode and
+exercise the native transition in isolation. Retain the previous stock
+decision. The approved #42 exploration uses a separate native event loop with
+the fork and must test this transition independently.

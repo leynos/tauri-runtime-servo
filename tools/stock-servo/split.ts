@@ -20,7 +20,8 @@ export async function split({ evaluate, capture }: Driver, name: string) {
     for (const type of ['keydown', 'keyup', 'keypress', 'compositionstart','compositionend','input']) {
       document.addEventListener(type, e => window.events.push([type, e.key, e.shiftKey, e.data, e.charCode, e.which, e.keyCode, e.target.tagName]), true);
     }
-    b.focus();
+    // Historical controls predate the fixture's automatic pane focus.
+    if (${process.env.SERVO_TERMINAL_INPUT !== "1"}) b.focus();
   `);
 	await Bun.sleep(300);
 	const typed = Bun.spawnSync(["xdotool", "key", "--delay", "120", "shift+k"]);

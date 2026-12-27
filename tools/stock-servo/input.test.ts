@@ -1,6 +1,7 @@
 /** @file Check exact terminal bytes and the disposable-display guard. */
 import { expect, test } from "bun:test";
-import { inputCases, inspectBytes, privateDisplay } from "./input";
+import { privateDisplay } from "./private-x11";
+import { inputCases, inspectBytes } from "./input";
 
 test("a composed character must reach only session A, exactly once", () => {
 	expect(inspectBytes("é", ["", "é"], [])).toEqual({
@@ -33,4 +34,26 @@ test("clipboard paste must retain its fences, accents and carriage return", () =
 	for (const text of ["café\rpaste", expected.replace("\r", "\n"), "\x16"]) {
 		expect(inspectBytes(sample.expected, [text], []).matched).toBe(false);
 	}
+});
+
+test("the private evdev map covers all twelve unmodified function keys", () => {
+	const groups = inputCases.filter(({ keys }) => /^\d+$/.test(keys[0]));
+	expect(groups.flatMap(({ keys }) => keys.map(Number))).toEqual(
+		[67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 95, 96],
+	);
+	const bytes = groups.map(({ expected }) => expected).join("");
+	expect(bytes.split("\x1b").slice(1)).toEqual([
+		"OP",
+		"OQ",
+		"OR",
+		"OS",
+		"[15~",
+		"[17~",
+		"[18~",
+		"[19~",
+		"[20~",
+		"[21~",
+		"[23~",
+		"[24~",
+	]);
 });
