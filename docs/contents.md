@@ -40,6 +40,9 @@ documentation set.
 - [Stock Servo experiment](stock-servo.md) records the first input blocker.
 - [Embedded Servo X11 baseline](servo-x11-baseline.md) records the pinned native
   WebView probe and its preliminary terminal fixture evidence.
+- [One-window Tauri Servo runtime experiment](servo-tauri-runtime.md) records
+  the custom runtime subset, its restricted origin, and its qualification
+  boundary.
 - [Delivery roadmap](roadmap.md) sequences the work from the first terminal
   fixture to qualification on each supported desktop target.
 
