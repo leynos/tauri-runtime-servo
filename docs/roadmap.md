@@ -36,6 +36,7 @@ no Tauri, adapter, or patch, so a failure costs little and stops the programme
 early.
 
 - [ ] 1.1.1. Run the locked xterm fixture in a stock Servo 0.8.0 shell.
+  - Preliminary [stock Servo results](stock-servo.md) show lost shifted input.
   - Evidence: scripted native runner, with one human-observed check of typing.
   - See [terminal engine gate][graphics] and gate P-2.
   - Success: with WebGL2 and IntersectionObserver enabled individually,

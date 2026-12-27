@@ -1,0 +1,129 @@
+# Stock Servo terminal experiment
+
+**Decision on 27 December 2026: stop before embedding.** Both releases draw the
+terminal and echo lowercase input. Both lose Shift+K on the path to xterm.js 6
+in the second session. This blocks the interactive demonstrator in
+[#40](https://github.com/leynos/tauri-runtime-servo/issues/40). Keep Electron
+available. The experiment is preliminary evidence for
+[roadmap 1.1.1](roadmap.md) and [P-2 to P-4](conformance-gates.md).
+
+## Minimal reproducer
+
+Open [the standalone textarea](../tools/stock-servo/keypress.html) in stock
+Servo, focus the field and press Shift+K. This requires no terminal library,
+server or application. Both releases inserted K in the field but reported
+`K/0/75/75` in the title (key, character code, which, key code). The zero
+character code is sufficient to explain the missing terminal output below.
+
+```bash
+"$SERVO" "file://$PWD/tools/stock-servo/keypress.html"
+```
+
+![Servo 0.9 textarea and event fields](stock-servo/keypress.png)
+
+## Reproduce the input failure
+
+Use a private Linux x86-64 development machine with Xvfb, xauth, xdotool, Bun
+1.4.3, DejaVu Sans Mono and the unpacked stock Linux GNU releases. Verify each
+archive against its published SHA-256 file. The tested versions were
+[0.8.0](https://github.com/servo/servo/releases/tag/v0.8.0) at `4e136d8ef` and
+[0.9.0](https://github.com/servo/servo/releases/tag/v0.9.0) at `d3c09dcb1`.
+
+Use two Velocetty checkouts. Set `OLD` to the absolute path of revision
+`2df6eb81` and `NEW` to the absolute path of
+[PR #452](https://github.com/leynos/velocetty/pull/452) at `e8d17ad1`. Run the
+frozen install in each. Generate the browser fixture in the latter. Set `SERVO`
+to an absolute path to the selected `servoshell` binary and `OUT` to an
+existing scratch directory unique to that release. Run from the runtime
+repository root. The runner needs an unused local WebDriver port (default
+18087, configurable with `SERVO_PORT`). Use only trusted local builds on an
+isolated machine. The probe sends real X11 key events.
+
+```bash
+(cd "$OLD" && bun install --frozen-lockfile)
+(cd "$NEW" && bun install --frozen-lockfile && bun test/browser-terminal/build.ts)
+bun test tools/stock-servo
+export WINIT_UNIX_BACKEND=x11
+unset WAYLAND_DISPLAY
+SERVO_SPLIT=1 xvfb-run -a -s '-screen 0 1440x1000x24' \
+  bun tools/stock-servo/run.ts "$SERVO" "$OLD" "$NEW" "$OUT/split" both
+```
+
+The final command should currently exit 1. Read `report.json` even on failure.
+The probe starts a local HTTP server with eight explicit files, no shell, no
+session grants and no privileged bridge. It opens A, types `xyz`, selects B,
+focuses its textarea, presses Shift+K and reveals both panes. The expected
+lines are `A-79xyz` and `B-79K`. Both panes narrowed from 151 to 72 columns,
+but B remained at `B-79`. After measuring that line the probe sends lowercase
+`k` as a control. The split screenshot includes that control. Both versions
+produced the same image.
+
+- [0.8 input events](stock-servo/input-08.json) and
+  [split capture](stock-servo/split-08.png).
+- [0.9 input events](stock-servo/input-09.json) and
+  [split capture](stock-servo/split-08.png).
+
+Event arrays contain type, key, Shift state, input data, `charCode`, `which`,
+`keyCode` and target tag. Two-element data records come from xterm's `onData`.
+In all four DOM and WebGL runs, the focused textarea received `keypress` with
+key K, `charCode` 0 and `which` 75. An input event carried K. Only lowercase k
+produced terminal data. The same bundle in Chromium 145.0.7632.6 with
+Playwright Shift+K reported `charCode` 75, emitted K and displayed `B-79K`. The
+input drivers differ. Check the result by hand on native X11 before
+generalizing it.
+
+In the pinned xterm.js 6.0.0 source, `CoreBrowserTerminal._keyDown` defers
+uppercase Latin letters to `_keyPress`. That path rejects zero `charCode` with
+a non-null `which`. Check any engine patch against the standalone textarea. A
+blanket synthetic echo could duplicate input or break composition.
+
+## Renderer matrix
+
+Repeat the following command with `PROFILE` set to `default`, `observer`,
+`webgl` and `both`. These enable neither preference explicitly, only
+`dom_intersection_observer_enabled`, only `dom_webgl2_enabled`, or both.
+
+```bash
+xvfb-run -a -s '-screen 0 1440x1000x24' \
+  bun tools/stock-servo/run.ts "$SERVO" "$OLD" "$NEW" "$OUT/$PROFILE" "$PROFILE"
+```
+
+Each cell below describes the requested renderer and exact lowercase echo.
+Results agreed across the two releases. WebGL unavailability causes exit 1,
+including a successful DOM fallback. A zero exit covers only the requested
+renderer and echo. Review the filmstrips and buffer records separately.
+
+| Profile  | 5.3 DOM | 5.3 Canvas | 5.3 WebGL    | 6.0 DOM | 6.0 WebGL    |
+| -------- | ------- | ---------- | ------------ | ------- | ------------ |
+| Default  | Pass    | Pass       | Mount failed | Pass    | DOM fallback |
+| Observer | Pass    | Pass       | Mount failed | Pass    | DOM fallback |
+| WebGL    | Pass    | Pass       | Pass         | Pass    | Pass         |
+| Both     | Pass    | Pass       | Pass         | Pass    | Pass         |
+
+![Before and after lowercase echo on Servo 0.9 with both preferences](stock-servo/echo.png)
+
+Rows follow the five renderer columns above. The left crop precedes typing, the
+right follows it. The 5.3 control uses a fixed 80×24 grid, monospace at 14 px
+and the locked Canvas 0.5.0 and WebGL 0.16.0 add-ons. The 6.0 fixture uses
+Velocetty defaults, 151×45 and WebGL 0.19.0. These are functional checks across
+different grids. The
+[upstream xterm issue](https://github.com/servo/servo/issues/30822) remains
+relevant. The WebGL display failure did not reproduce with the preference
+enabled here. The context-loss extension was unavailable.
+
+DOM traces split the synchronized-update sequence and UTF-8 bytes for é. The
+final line was `READY é B`. The 5.3 control showed partial images. Seven of
+eight 6.0 runs held the stable image through both intermediate captures. One
+0.8 run with both preferences took 12.7 seconds before the terminator, beyond
+the recovery timeout. Its partial frame changed. Retain that timing caveat. The
+probe also records a missing-terminator capture, wide and combining text in the
+alternate buffer, scroll position, selection, resize, hit testing and text
+metrics.
+
+The environment was WSL2, Xvfb at 1440×1000, 1100×748 content pixels and device
+pixel ratio 1. The process used `GALLIUM_DRIVER=d3d12`. EGL warned about DRI3,
+so the hardware path is unconfirmed. Exit the process to remove the setting.
+The runner stops its child after capture. Ctrl+W did not close the separate
+direct launcher during observation. Clean shutdown, native GPU and human
+typing, paste, full composition and forced context recovery remain open. No
+Tauri runtime or live Servo PTY is qualified.

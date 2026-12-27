@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Shift probe</title>
+<label>Type Shift+K <textarea autofocus></textarea></label>
+<pre></pre>
+<script>
+  // Isolate legacy keyboard fields from xterm, the transport and React.
+  const field = document.querySelector('textarea');
+  const output = document.querySelector('pre');
+  for (const type of ['keydown', 'keypress', 'input', 'keyup']) {
+    field.addEventListener(type, event => {
+      const row = [type, event.key, event.charCode, event.which, event.keyCode, event.data];
+      output.textContent += JSON.stringify(row) + '\n';
+      if (type === 'keypress') document.title = 'Shift probe ' + row.slice(1, 5).join('/');
+    });
+  }
+</script>
