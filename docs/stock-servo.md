@@ -4,8 +4,9 @@
 terminal and echo lowercase input. Both lose Shift+K on the path to xterm.js 6
 in the second session. This blocks the interactive demonstrator in
 [#40](https://github.com/leynos/tauri-runtime-servo/issues/40). Keep Electron
-available. The experiment is preliminary evidence for
-[roadmap 1.1.1](roadmap.md) and [P-2 to P-4](conformance-gates.md).
+available. The [patched builds](#results-on-wsl2-and-xvfb) pass this case. The
+experiment is preliminary evidence for [roadmap 1.1.1](roadmap.md) and
+[P-2 to P-4](conformance-gates.md).
 
 ## Minimal reproducer
 
@@ -76,6 +77,70 @@ In the pinned xterm.js 6.0.0 source, `CoreBrowserTerminal._keyDown` defers
 uppercase Latin letters to `_keyPress`. That path rejects zero `charCode` with
 a non-null `which`. Check any engine patch against the standalone textarea. A
 blanket synthetic echo could duplicate input or break composition.
+
+## Isolated platform keypress experiment
+
+[Servo #30822](https://github.com/servo/servo/issues/30822) tracks xterm.js.
+[Closed #5108](https://github.com/servo/servo/issues/5108) describes the
+expected character code on keypress. The open
+[composition issue](https://github.com/servo/servo/issues/46934) concerns a
+missing event. Here the event fires. Three merged pull requests cover related
+work.
+
+- [#39590](https://github.com/servo/servo/pull/39590) handles synthetic events.
+- [#47461](https://github.com/servo/servo/pull/47461) changes legacy key codes.
+- [#48324](https://github.com/servo/servo/pull/48324) orders key events.
+
+The
+[platform constructor on main](https://github.com/servo/servo/blob/1de54d6d93c9c832a623aae9402b5b596ff5f85b/components/script/dom/event/keyboardevent.rs#L75-L100)
+still supplies zero.
+
+The [experimental patch](../tools/stock-servo/keypress.patch) reuses
+`keyboard-types` 0.8.3's `Key::legacy_charcode` for platform keypress only. It
+leaves `keyCode`, `which`, synthetic events and xterm.js untouched. No
+production dependency changes. The patch applies to both tags and the main
+revision linked above.
+
+Use a clean Servo v0.8.0 or v0.9.0 checkout in `SRC`. From this repository, run
+the following with the Servo build prerequisites and mold installed. Keep the
+stock results in separate directories. This build omits GStreamer.
+
+```bash
+PATCH="$PWD/tools/stock-servo/keypress.patch"
+git -C "$SRC" apply --check "$PATCH"
+git -C "$SRC" apply "$PATCH"
+(cd "$SRC" && RUSTFLAGS="-C link-arg=-fuse-ld=mold" CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 \
+  cargo +1.99.1 build --locked -j 6 -p servoshell --no-default-features --features default_base)
+SERVO="$SRC/target/debug/servoshell"
+```
+
+Repeat the textarea and split commands above with a fresh output directory.
+Expect `K/75/75/75` in the title. The split probe checks zero character codes
+on keydown and keyup, one uppercase K keypress with code 75, and exactly two
+data records in order, K then k. Keep stock binaries for comparison. Reverse
+the source change with `git -C "$SRC" apply -R "$PATCH"` and rebuild before
+reusing that checkout as a control.
+
+### Results on WSL2 and Xvfb
+
+With both preferences enabled, DOM and WebGL agreed in every split run. The
+fixture hashes matched across builds. Pane A retained `A-79xyz`. The B column
+records the line before the lowercase control. Data lists the characters
+received by xterm.js, including the control.
+
+| Engine                       | Textarea title suffix | Pane B | Data | Split passes |
+| ---------------------------- | --------------------- | ------ | ---- | ------------ |
+| Stock 0.8.0                  | K/0/75/75             | B-79   | k    | 0/2          |
+| Stock 0.9.0                  | K/0/75/75             | B-79   | k    | 0/2          |
+| Patched 0.8.0                | K/75/75/75            | B-79K  | K, k | 2/2          |
+| Patched 0.9.0                | K/75/75/75            | B-79K  | K, k | 2/2          |
+| Rebuilt 0.9.0 after reversal | K/0/75/75             | B-79   | k    | 0/2          |
+
+Reversing only the patch reproduced the failure with the same compiler,
+features and harness. The patch explains the difference for this input. Both
+patched builds also passed all five ordinary echo requests with both
+preferences enabled. This experiment does not qualify composition, non-Latin
+text, shortcuts or a stock release. Keep embedding on hold.
 
 ## Renderer matrix
 

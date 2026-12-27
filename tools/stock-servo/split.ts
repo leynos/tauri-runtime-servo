@@ -1,5 +1,5 @@
 /** @file Optional two-pane input and renderer-loss diagnostics for Velocetty. */
-import { matchedSplit } from "./probe";
+import { matchedKeys, matchedSplit } from "./probe";
 
 type Driver = {
 	evaluate: (source: string) => Promise<unknown>;
@@ -62,6 +62,6 @@ export async function split({ evaluate, capture }: Driver, name: string) {
 		visible,
 		loss,
 		after,
-		matched: matchedSplit(a, b, columns, original),
+		matched: matchedKeys(events) && matchedSplit(a, b, columns, original),
 	};
 }

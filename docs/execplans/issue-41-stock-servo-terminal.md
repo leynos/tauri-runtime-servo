@@ -55,3 +55,26 @@ The [probe guide](../stock-servo.md) records the commands, eight profiles and
 four shifted-key failures. The browser fixture passed lowercase input. The
 native and human checks remain open. Stop before #42 pending a fix and repeat
 the split test on both releases.
+
+## Approved follow-up experiment
+
+Keep both release controls intact. Check Servo's current platform event
+constructor and upstream issues before experimenting. Use the existing
+keyboard-types mapping for platform keypress only. Preserve keydown, keyup,
+synthetic events and the existing keyCode mapping. Carry a removable patch
+alongside the probe. Do not change xterm.js or the application.
+
+Verify that stock Shift+K fails, then check patch applicability against both
+tags and main. Build a patched servoshell in isolation. Repeat the textarea and
+split checks on a disposable display. Require charCode 75 for K, zero for
+keydown and keyup, and exactly one uppercase and one lowercase echo. Repeat the
+repository gates above. Record build limitations separately from test results.
+Discard the patched build to return to stock. Keep #42 blocked pending native
+qualification.
+
+### Follow-up outcome
+
+The same patch passed the standalone and split checks on both tags in WSL2.
+Reversing it and rebuilding 0.9.0 restored both failures. See the
+[comparison](../stock-servo.md#results-on-wsl2-and-xvfb). No stock release
+passed Shift+K. Keep #42 blocked.
