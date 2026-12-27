@@ -58,6 +58,9 @@ experimental branch. Do not change system graphics settings.
   could blur the terminal textarea.
 - Keep the #42 proof to one loopback page and one native window. Assess the
   Tauri runtime adapter in the separate #43 branch after this launch works.
+- Export `is_fixture_url(&Url)` so the standalone launcher and #43 adapter
+  apply one loopback policy. Keep its checks separate for readable evidence and
+  a CodeScene score of 10.
 
 ## Risks
 
@@ -100,13 +103,14 @@ preliminary and does not satisfy the native GPU or human-observed gates.
 
 The pinned standalone embedder painted the #452 terminal, delivered real
 shifted and unshifted keys, switched panes, rendered split output, resized the
-window and closed with status zero. Six unit tests and one doctest passed. The
-[baseline record](../servo-x11-baseline.md) contains exact fixture hashes,
-captures, build cost and driver observations. Standalone unit tests and the
-ordered local gates passed: `make check-fmt`, `make lint`, `make test`,
-`make test-ui`, `make test-workflow-contracts`, `make markdownlint`,
-`make nixie` and `make spelling`. The native GPU and human-observed gates
-remain open; the separate #43 adapter milestone is outside this branch.
+window and closed with status zero. Six unit tests and two doctests passed. The
+[baseline record](../servo-x11-baseline.md)
+contains exact fixture hashes, captures, build cost and driver observations.
+Standalone unit tests and the ordered local gates passed: `make check-fmt`,
+`make lint`, `make test`, `make test-ui`, `make test-workflow-contracts`,
+`make markdownlint`, `make nixie` and `make spelling`. The native GPU and
+human-observed gates remain open; the separate #43 adapter milestone is outside
+this branch.
 
 ## Preflight findings
 

@@ -6,7 +6,8 @@ builds a single native `winit` window and one embedded Servo WebView. The
 example accepts exactly one HTTP fixture URL on `127.0.0.1` with an explicit
 port. It does not install an application bridge or grant the page native
 capabilities. Navigation outside the fixture origin is denied. The terminal
-service remains outside this process.
+service remains outside this process. The pure `is_fixture_url` predicate is
+exported for the #43 adapter to apply the same URL policy.
 
 This probe uses Rust 1.99.1 and its own lockfile and target directory. Run it
 from the repository root with an existing loopback fixture:
@@ -35,7 +36,7 @@ The controlled fixture is Velocetty #452 at
 `entry.js` has SHA-256
 `2bab4d95105f0045fbb4167b763b6a4c44b914f432472910f1ad91d5102b5f71`. The final
 probe executable has SHA-256
-`b6361c42c7f8c40e7f7bbb7d3dda68ce6f2161788090b024793e12f26c98d6d1`. The
+`4683699badd5960027ef44f3ed503c2796b79e05d623765d04381bf2603429a0`. The
 launcher started the loopback HTTP server, passed its URL to the probe, and
 waited for the window to close. The private Xvfb display used a 1440×1000×24
 screen with `WINIT_UNIX_BACKEND=x11` and `GALLIUM_DRIVER=d3d12`.
@@ -47,8 +48,11 @@ screen with `WINIT_UNIX_BACKEND=x11` and `GALLIUM_DRIVER=d3d12`.
 | Real keyboard input   | Pass     | `Shift+K`, `k` gave `A-79Kk` in [capture](servo-x11-baseline/typed-resized.png) |
 | Pane switch and split | Pass     | B, x, A, B, yz, Split in [capture](servo-x11-baseline/switch.png)               |
 | Resize                | Pass     | X11 geometry 800×600 → 1024×680 in captures                                     |
-| Close                 | Pass     | `WM_DELETE_WINDOW`; child and launcher exit 0 in two final replays              |
+| Close                 | Pass     | `WM_DELETE_WINDOW`; child and launcher exit 0 in three final replays            |
 | Driver and resources  | Measured | D3D12 GL report; idle RSS 293,336 KiB                                           |
+
+The URL-policy repair rebuilt in 11m18s under severe host I/O contention. The
+replay after that repair passed the same pane-switch and close checks.
 
 The first cold build compiled the dependency graph for 48m43s before probe
 source errors stopped it. After local API repairs, the locked incremental build
@@ -72,7 +76,7 @@ gate in the [conformance criteria](conformance-gates.md).
 
 ## Validation
 
-The standalone crate passed six unit tests and one doctest with the locked
+The standalone crate passed six unit tests and two doctests with the locked
 graph. Run the crate checks with stable Rust and the worktree-local target:
 
 ```sh

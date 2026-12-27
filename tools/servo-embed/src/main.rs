@@ -13,7 +13,7 @@ use servo::{
     NavigationRequest, Preferences, RenderingContext, Servo, ServoBuilder, WebView, WebViewBuilder,
     WindowRenderingContext,
 };
-use servo_terminal_embed_probe::input::InputState;
+use servo_terminal_embed_probe::{input::InputState, is_fixture_url};
 use tracing::warn;
 use url::Url;
 use winit::application::ApplicationHandler;
@@ -34,12 +34,7 @@ fn fixture_url() -> Result<Url, Box<dyn Error>> {
 
 fn parse_fixture_url(raw: &str) -> Result<Url, Box<dyn Error>> {
     let url = Url::parse(raw)?;
-    if url.scheme() != "http"
-        || url.host_str() != Some("127.0.0.1")
-        || url.port().is_none()
-        || !url.username().is_empty()
-        || url.password().is_some()
-    {
+    if !is_fixture_url(&url) {
         return Err("The fixture must use HTTP on 127.0.0.1 with an explicit port".into());
     }
     Ok(url)
