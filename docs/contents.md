@@ -38,6 +38,8 @@ documentation set.
 - [Design review](design-review.md) records the evidence, risks, and conditions
   for proceeding with the prototype.
 - [Stock Servo experiment](stock-servo.md) records the first input blocker.
+- [Embedded Servo X11 baseline](servo-x11-baseline.md) records the pinned native
+  WebView probe and its preliminary terminal fixture evidence.
 - [Delivery roadmap](roadmap.md) sequences the work from the first terminal
   fixture to qualification on each supported desktop target.
 
