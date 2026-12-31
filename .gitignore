@@ -3,7 +3,6 @@ target/
 __pycache__/
 *.pyc
 
-# Generated spelling configuration and dictionary cache.
-/typos.toml
+# Spelling dictionary cache.
 .typos-oxendict-base.json
 .typos-oxendict-base.toml
